@@ -1,0 +1,331 @@
+/* -------------------------------------------------------------------------
+   Base
+------------------------------------------------------------------------- */
+:root {
+  --ink: #1b1f3b;
+  --paper: #f7f7f2;
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Space Grotesk', sans-serif;
+  --body: 'Inter', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--body);
+  color: var(--paper);
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+/* -------------------------------------------------------------------------
+   App shell + sky backdrop
+   The gradient and drifting shapes change per weather "theme-*" class,
+   set dynamically in App.jsx based on the live weather code.
+------------------------------------------------------------------------- */
+.app {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  transition: background 0.8s ease;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.sky-glow {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.8s ease;
+}
+
+/* Theme: clear */
+.theme-clear {
+  background: linear-gradient(160deg, #7ec8e3 0%, #f4a261 100%);
+}
+.theme-clear.is-night {
+  background: linear-gradient(160deg, #1b1f3b 0%, #2a2f5c 100%);
+}
+
+/* Theme: cloudy */
+.theme-cloudy {
+  background: linear-gradient(160deg, #9aa4bf 0%, #5c6784 100%);
+}
+.theme-cloudy.is-night {
+  background: linear-gradient(160deg, #2b2f45 0%, #454c6b 100%);
+}
+
+/* Theme: rain */
+.theme-rain {
+  background: linear-gradient(160deg, #4a5a72 0%, #2c3648 100%);
+}
+
+/* Theme: snow */
+.theme-snow {
+  background: linear-gradient(160deg, #dce6f0 0%, #a8b8c8 100%);
+}
+.theme-snow .panel {
+  color: #1b1f3b;
+}
+
+/* Theme: fog */
+.theme-fog {
+  background: linear-gradient(160deg, #b8bcc4 0%, #8b8f99 100%);
+}
+
+/* Theme: storm */
+.theme-storm {
+  background: linear-gradient(160deg, #2b2438 0%, #46334f 100%);
+}
+
+/* Drifting shapes — soft blurred ellipses that slowly cross the screen,
+   standing in for clouds. Hidden on clear-day skies. */
+.drift {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  filter: blur(30px);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.theme-cloudy .drift,
+.theme-rain .drift,
+.theme-fog .drift,
+.theme-storm .drift {
+  opacity: 1;
+}
+.drift-a {
+  width: 260px;
+  height: 90px;
+  top: 18%;
+  left: -10%;
+  animation: driftAcross 38s linear infinite;
+}
+.drift-b {
+  width: 180px;
+  height: 70px;
+  top: 55%;
+  left: -20%;
+  animation: driftAcross 52s linear infinite;
+  animation-delay: -12s;
+}
+.drift-c {
+  width: 220px;
+  height: 80px;
+  top: 75%;
+  left: -15%;
+  animation: driftAcross 45s linear infinite;
+  animation-delay: -26s;
+}
+@keyframes driftAcross {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(140vw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drift {
+    animation: none;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Panel — the instrument readout card
+------------------------------------------------------------------------- */
+.panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  background: rgba(27, 31, 59, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px);
+  border-radius: 20px;
+  padding: 32px 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+.masthead {
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  display: block;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  margin-bottom: 6px;
+}
+
+.masthead h1 {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* -------------------------------------------------------------------------
+   Search
+------------------------------------------------------------------------- */
+.search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.search input {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font-size: 14px;
+}
+
+.search input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.theme-snow .search input::placeholder {
+  color: rgba(27, 31, 59, 0.5);
+}
+
+.search input:focus-visible,
+.search button:focus-visible {
+  outline: 2px solid #f4a261;
+  outline-offset: 2px;
+}
+
+.search button {
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: none;
+  background: #f4a261;
+  color: #1b1f3b;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.search button:hover {
+  transform: translateY(-1px);
+}
+
+/* -------------------------------------------------------------------------
+   State messages (loading / error)
+------------------------------------------------------------------------- */
+.state-message {
+  font-family: var(--mono);
+  font-size: 14px;
+  opacity: 0.85;
+  padding: 18px 0;
+}
+
+.state-error {
+  color: #ffd9c7;
+}
+
+/* -------------------------------------------------------------------------
+   Readout
+------------------------------------------------------------------------- */
+.location h2 {
+  font-family: var(--display);
+  font-size: 20px;
+  margin: 0 0 2px;
+}
+
+.condition {
+  margin: 0 0 18px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.temp-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 22px;
+}
+
+.temp-value {
+  font-family: var(--mono);
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.temp-unit {
+  font-family: var(--mono);
+  font-size: 22px;
+  margin-top: 8px;
+  opacity: 0.8;
+}
+
+.instrument-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.instrument dt {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+
+.instrument dd {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.credit {
+  margin-top: 24px;
+  font-size: 11px;
+  opacity: 0.6;
+  text-align: center;
+}
+
+/* -------------------------------------------------------------------------
+   Small screens
+------------------------------------------------------------------------- */
+@media (max-width: 420px) {
+  .panel {
+    padding: 26px 20px;
+  }
+  .temp-value {
+    font-size: 64px;
+  }
+}
